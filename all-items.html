@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Items - Lost & Found Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-50 transition-colors duration-300">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Lost & Found Hub</h1>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="index.html" class="text-gray-700 dark:text-gray-300 hover:text-blue-600 transition">Home</a>
+                    <a href="all-items.html" class="text-blue-600 font-semibold">All Items</a>
+                    <a href="search.html" class="text-gray-700 dark:text-gray-300 hover:text-blue-600 transition">Search</a>
+                    <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                        <svg class="w-6 h-6 text-gray-700 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Filters Section -->
+    <section class="py-8 bg-white dark:bg-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Browse All Items</h2>
+                
+                <div class="flex gap-2">
+                    <button id="filterAll" class="filter-btn active px-4 py-2 rounded-lg font-semibold transition">All</button>
+                    <button id="filterLost" class="filter-btn px-4 py-2 rounded-lg font-semibold transition">Lost Items</button>
+                    <button id="filterFound" class="filter-btn px-4 py-2 rounded-lg font-semibold transition">Found Items</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Items Grid -->
+    <section class="py-8">
+        <div class="container mx-auto px-4">
+            <!-- Loading Spinner -->
+            <div id="loadingSpinner" class="flex justify-center items-center py-12">
+                <div class="spinner w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full"></div>
+            </div>
+
+            <!-- Items Container -->
+            <div id="itemsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
+                <!-- Items will be loaded dynamically -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-12 hidden">
+                <svg class="w-24 h-24 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <p class="text-xl text-gray-500 dark:text-gray-400">No items found</p>
+                <p class="text-gray-400 dark:text-gray-500 mt-2">Try adjusting your filters</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 dark:bg-gray-950 text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">&copy; 2025 Lost & Found Hub. All rights reserved.</p>
+            <p class="text-gray-400">Helping reunite lost items with their owners</p>
+        </div>
+    </footer>
+
+    <!-- Mark as Returned Modal -->
+    <div id="returnModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 max-w-md w-full mx-4 slide-down">
+            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-4">Mark as Returned</h3>
+            <p class="text-gray-600 dark:text-gray-300 mb-6">Are you sure you want to mark this item as returned?</p>
+            <div class="flex gap-3">
+                <button id="confirmReturn" class="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold transition">Yes, Mark Returned</button>
+                <button id="cancelReturn" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg font-semibold transition">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script>
+        let allItems = [];
+        let currentFilter = 'all';
+        let currentItemToReturn = null;
+
+        // Fetch all items
+        async function fetchAllItems() {
+            try {
+                const response = await fetch('php/get-items.php?type=all');
+                const data = await response.json();
+                
+                if (data.success) {
+                    allItems = data.items;
+                    displayItems(allItems);
+                } else {
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('Error fetching items:', error);
+                showEmptyState();
+            } finally {
+                document.getElementById('loadingSpinner').classList.add('hidden');
+            }
+        }
+
+        // Display items
+        function displayItems(items) {
+            const container = document.getElementById('itemsContainer');
+            
+            if (items.length === 0) {
+                showEmptyState();
+                return;
+            }
+            
+            container.innerHTML = '';
+            container.classList.remove('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
+            
+            items.forEach((item, index) => {
+                const card = createItemCard(item, index);
+                container.appendChild(card);
+                
+                // Animate card appearance
+                setTimeout(() => {
+                    card.classList.add('fade-in');
+                }, index * 50);
+            });
+        }
+
+        // Create item card
+        function createItemCard(item, index) {
+            const card = document.createElement('div');
+            card.className = 'bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 opacity-0';
+            
+            const typeColor = item.type === 'lost' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' : 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+            const statusColor = item.status === 'returned' ? 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300' : typeColor;
+            
+            card.innerHTML = `
+                ${item.image_path ? `<img src="${item.image_path}" alt="${item.item_name}" class="w-full h-48 object-cover">` : `
+                    <div class="w-full h-48 bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 flex items-center justify-center">
+                        <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                `}
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="${statusColor} px-3 py-1 rounded-full text-xs font-semibold uppercase">${item.status}</span>
+                        <span class="${typeColor} px-3 py-1 rounded-full text-xs font-semibold uppercase">${item.type}</span>
+                    </div>
+                    
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">${item.item_name}</h3>
+                    <p class="text-gray-600 dark:text-gray-300 mb-4 line-clamp-2">${item.description}</p>
+                    
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center text-gray-600 dark:text-gray-400">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            <span>${item.location}</span>
+                        </div>
+                        
+                        <div class="flex items-center text-gray-600 dark:text-gray-400">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            <span>${new Date(item.date).toLocaleDateString()}</span>
+                        </div>
+                        
+                        <div class="flex items-center text-gray-600 dark:text-gray-400">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                            </svg>
+                            <span>${item.contact}</span>
+                        </div>
+                    </div>
+                    
+                    ${item.status !== 'returned' ? `
+                        <button onclick="showReturnModal(${item.id}, '${item.type}')" class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition transform hover:scale-105">
+                            Mark as Returned
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Filter items
+        function filterItems(type) {
+            currentFilter = type;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`filter${type.charAt(0).toUpperCase() + type.slice(1)}`).classList.add('active');
+            
+            // Filter items
+            const filtered = type === 'all' ? allItems : allItems.filter(item => item.type === type);
+            displayItems(filtered);
+        }
+
+        // Show empty state
+        function showEmptyState() {
+            document.getElementById('itemsContainer').classList.add('hidden');
+            document.getElementById('emptyState').classList.remove('hidden');
+        }
+
+        // Show return modal
+        function showReturnModal(id, type) {
+            currentItemToReturn = { id, type };
+            document.getElementById('returnModal').classList.remove('hidden');
+            document.getElementById('returnModal').classList.add('flex');
+        }
+
+        // Mark item as returned
+        async function markAsReturned() {
+            if (!currentItemToReturn) return;
+            
+            try {
+                const formData = new FormData();
+                formData.append('id', currentItemToReturn.id);
+                formData.append('type', currentItemToReturn.type);
+                
+                const response = await fetch('php/mark-returned.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Refresh items
+                    await fetchAllItems();
+                    closeReturnModal();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error marking item as returned:', error);
+                alert('Failed to mark item as returned');
+            }
+        }
+
+        // Close return modal
+        function closeReturnModal() {
+            document.getElementById('returnModal').classList.add('hidden');
+            document.getElementById('returnModal').classList.remove('flex');
+            currentItemToReturn = null;
+        }
+
+        // Event listeners
+        document.getElementById('filterAll').addEventListener('click', () => filterItems('all'));
+        document.getElementById('filterLost').addEventListener('click', () => filterItems('lost'));
+        document.getElementById('filterFound').addEventListener('click', () => filterItems('found'));
+        document.getElementById('confirmReturn').addEventListener('click', markAsReturned);
+        document.getElementById('cancelReturn').addEventListener('click', closeReturnModal);
+
+        // Load items on page load
+        fetchAllItems();
+    </script>
+</body>
+</html>

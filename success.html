@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Success - Lost & Found Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-50 transition-colors duration-300">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Lost & Found Hub</h1>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="index.html" class="text-gray-700 dark:text-gray-300 hover:text-blue-600 transition">Home</a>
+                    <a href="all-items.html" class="text-gray-700 dark:text-gray-300 hover:text-blue-600 transition">All Items</a>
+                    <a href="search.html" class="text-gray-700 dark:text-gray-300 hover:text-blue-600 transition">Search</a>
+                    <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                        <svg class="w-6 h-6 text-gray-700 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Success Section -->
+    <section class="py-20">
+        <div class="container mx-auto px-4 max-w-2xl">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-12 text-center fade-in">
+                <!-- Success Icon -->
+                <div class="w-24 h-24 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-6 success-checkmark">
+                    <svg class="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+
+                <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-4">Item Reported Successfully!</h2>
+                <p class="text-gray-600 dark:text-gray-300 mb-8">Your item has been added to our database. We'll help you find a match!</p>
+
+                <!-- Matches Section -->
+                <div id="matchesSection" class="hidden mb-8">
+                    <div class="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 p-6 rounded-lg text-left">
+                        <div class="flex items-start">
+                            <svg class="h-6 w-6 text-yellow-400 mt-0.5 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                            </svg>
+                            <div>
+                                <h3 class="text-lg font-semibold text-yellow-800 dark:text-yellow-200 mb-2">🎉 Potential Matches Found!</h3>
+                                <p class="text-sm text-yellow-700 dark:text-yellow-300 mb-3">We found some items that might match yours:</p>
+                                <div id="matchesList" class="space-y-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="all-items.html" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition transform hover:scale-105 inline-flex items-center justify-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                        </svg>
+                        <span>View All Items</span>
+                    </a>
+                    
+                    <a href="index.html" class="bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-white px-8 py-3 rounded-lg font-semibold transition transform hover:scale-105 inline-flex items-center justify-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        <span>Back to Home</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 dark:bg-gray-950 text-white py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">&copy; 2025 Lost & Found Hub. All rights reserved.</p>
+            <p class="text-gray-400">Helping reunite lost items with their owners</p>
+        </div>
+    </footer>
+
+    <script src="js/theme.js"></script>
+    <script>
+        // Get matches from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const matchesParam = urlParams.get('matches');
+        
+        if (matchesParam) {
+            try {
+                const matches = JSON.parse(decodeURIComponent(matchesParam));
+                
+                if (matches && matches.length > 0) {
+                    const matchesSection = document.getElementById('matchesSection');
+                    const matchesList = document.getElementById('matchesList');
+                    
+                    matchesSection.classList.remove('hidden');
+                    
+                    matches.forEach(match => {
+                        const matchDiv = document.createElement('div');
+                        matchDiv.className = 'bg-white dark:bg-gray-700 p-3 rounded-lg';
+                        matchDiv.innerHTML = `
+                            <p class="font-semibold text-gray-800 dark:text-white">${match.item_name}</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-300">Location: ${match.location}</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-300">Date: ${new Date(match.date_found || match.date_lost).toLocaleDateString()}</p>
+                        `;
+                        matchesList.appendChild(matchDiv);
+                    });
+                }
+            } catch (error) {
+                console.error('Error parsing matches:', error);
+            }
+        }
+    </script>
+</body>
+</html>
